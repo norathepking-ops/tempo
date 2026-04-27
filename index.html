@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#0e0e0c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Tempo" />
+<title>Tempo — Polarized Training Journal</title>
+
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --bg-elev: #faf7f0;
+    --paper: #ffffff;
+    --ink: #0e0e0c;
+    --ink-2: #2a2a26;
+    --muted: #8a857a;
+    --muted-2: #b8b2a4;
+    --line: #d8d2c4;
+    --line-2: #e8e3d6;
+    --accent: #c8462c;
+    --accent-soft: #e8a896;
+    --slow: #2d5d3a;
+    --slow-soft: #a8c4ae;
+    --fast: #c8462c;
+    --fast-soft: #e8a896;
+    --warn: #b8841c;
+    --warn-soft: #f0d99c;
+    --ok: #2d5d3a;
+    --shadow-sm: 0 1px 2px rgba(14,14,12,.04);
+    --shadow-md: 0 4px 16px rgba(14,14,12,.06);
+    --shadow-lg: 0 12px 40px rgba(14,14,12,.08);
+    --serif: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Inter', -apple-system, system-ui, sans-serif;
+    --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(200,70,44,.04) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(45,93,58,.04) 0%, transparent 50%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overscroll-behavior-y: contain;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Subtle paper grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.025 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: .6;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    padding: 28px 24px 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .brand-name {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .brand-sub {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .header-meta {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    line-height: 1.5;
+  }
+  .header-meta strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ─── Tabs ─── */
+  .tabs {
+    display: flex;
+    gap: 24px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--line);
+    margin-top: 12px;
+  }
+  .tab {
+    background: none;
+    border: none;
+    padding: 12px 0 14px;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    position: relative;
+    transition: color .2s ease;
+  }
+  .tab.active { color: var(--ink); }
+  .tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 2px;
+    background: var(--ink);
+  }
+
+  /* ─── Page ─── */
+  .page {
+    padding: 24px;
+    display: none;
+    animation: fadeIn .3s ease;
+  }
+  .page.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── Hero / Week Header ─── */
+  .week-hero {
+    margin-bottom: 24px;
+  }
+  .week-label {
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .week-dates {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .week-dates em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .week-phase {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 6px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .week-phase .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .week-phase.cutback .dot { background: var(--warn); }
+  .week-phase.recovery .dot { background: var(--slow); }
+
+  /* ─── Big stat block ─── */
+  .stat-block {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: end;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-label {
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .stat-value {
+    font-family: var(--serif);
+    font-size: 44px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-value .unit {
+    font-size: 14px;
+    color: var(--muted);
+    margin-left: 4px;
+    font-style: italic;
+  }
+  .stat-value .frac {
+    font-size: 16px;
+    color: var(--muted);
+    margin-left: 6px;
+    font-style: italic;
+  }
+  .stat-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ─── Polarization meter ─── */
+  .meter {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--line);
+  }
+  .meter-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .meter-title {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .meter-pct {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .meter-pct strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .meter-bar {
+    height: 8px;
+    background: var(--line-2);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    position: relative;
+  }
+  .meter-fill-slow {
+    background: linear-gradient(90deg, var(--slow) 0%, #3a7349 100%);
+    height: 100%;
+    transition: width .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .meter-fill-fast {
+    background: linear-gradient(90deg, var(--fast) 0%, #d85a3e 100%);
+    height: 100%;
+    transition: width .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .meter-target {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 1px;
+    background: var(--ink);
+    pointer-events: none;
+  }
+  .meter-target::after {
+    content: "20%";
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--ink);
+    background: var(--bg);
+    padding: 0 3px;
+    letter-spacing: 0.05em;
+  }
+  .meter-legend {
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .leg {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+  }
+  .leg .swatch {
+    width: 8px; height: 8px; border-radius: 2px;
+  }
+  .leg.slow .swatch { background: var(--slow); }
+  .leg.fast .swatch { background: var(--fast); }
+  .leg strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ─── Fast budget callout ─── */
+  .budget {
+    background: linear-gradient(135deg, #fdfbf4 0%, #faf6e8 100%);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .budget::before {
+    content: "";
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,70,44,.08) 0%, transparent 70%);
+  }
+  .budget-label {
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .budget-value {
+    font-family: var(--serif);
+    font-size: 36px;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .budget-value .unit {
+    font-size: 13px;
+    color: var(--muted);
+    margin-left: 6px;
+    font-style: normal;
+    font-family: var(--sans);
+    letter-spacing: 0.05em;
+  }
+  .budget-explainer {
+    margin-top: 8px;
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 90%;
+    position: relative;
+  }
+  .budget-explainer em {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  /* ─── Coach card (guidance + warnings) ─── */
+  .coach {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .coach.warn {
+    background: linear-gradient(135deg, #fef9eb 0%, #fdf4d9 100%);
+    border-color: #ecd9a3;
+  }
+  .coach.alert {
+    background: linear-gradient(135deg, #fdf0ec 0%, #fae3dc 100%);
+    border-color: #e8b8a8;
+  }
+  .coach-icon {
+    flex: 0 0 auto;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--bg-elev);
+  }
+  .coach.warn .coach-icon { border-color: var(--warn); color: var(--warn); }
+  .coach.alert .coach-icon { border-color: var(--accent); color: var(--accent); }
+  .coach-body { flex: 1; min-width: 0; }
+  .coach-title {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .coach-text {
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .coach-text strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ─── Day list ─── */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 28px 0 14px;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--muted);
+    font-size: 14px;
+    margin-left: 4px;
+  }
+  .section-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .days {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .day {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    cursor: pointer;
+    transition: all .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day:active { transform: scale(0.99); background: var(--bg-elev); }
+  .day.today { border-color: var(--ink); border-width: 1.5px; }
+  .day.has-data { background: var(--bg-elev); }
+  .day.future { opacity: 0.55; }
+  .day.suggested { background: linear-gradient(135deg, #faf6ed 0%, #f4f1ea 100%); }
+
+  .day-date {
+    text-align: center;
+    border-right: 1px solid var(--line-2);
+    padding-right: 14px;
+  }
+  .day-dow {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1;
+  }
+  .day-num {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .day.today .day-num { color: var(--accent); font-style: italic; }
+
+  .day-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .day-summary {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: baseline;
+  }
+  .day-summary .empty {
+    color: var(--muted-2);
+    font-style: italic;
+    font-family: var(--serif);
+    font-size: 14px;
+  }
+  .day-summary .ghost {
+    color: var(--muted);
+    font-style: italic;
+    font-family: var(--serif);
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  .day-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .day-pill .swatch {
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+  .day-pill.slow .swatch { background: var(--slow); }
+  .day-pill.fast .swatch { background: var(--fast); }
+  .day-pill .pace {
+    color: var(--muted);
+    font-size: 10px;
+    margin-left: 1px;
+  }
+  .day-total {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .day-arrow {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--muted-2);
+    font-style: italic;
+  }
+
+  /* ─── Modal / sheet ─── */
+  .sheet-overlay {
+    position: fixed; inset: 0;
+    background: rgba(14,14,12,0.4);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    animation: fadeIn .2s ease;
+  }
+  .sheet-overlay.active { display: flex; }
+  .sheet {
+    background: var(--bg);
+    width: 100%;
+    max-width: 480px;
+    border-radius: 20px 20px 0 0;
+    padding: 8px 0 calc(env(safe-area-inset-bottom) + 24px);
+    max-height: 92vh;
+    overflow-y: auto;
+    animation: slideUp .3s cubic-bezier(.2,.8,.2,1);
+    box-shadow: 0 -20px 60px rgba(14,14,12,.2);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .sheet-handle {
+    width: 36px; height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .sheet-content {
+    padding: 0 24px;
+  }
+  .sheet-head {
+    margin-bottom: 22px;
+  }
+  .sheet-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .sheet-title {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .sheet-title em { font-style: italic; color: var(--accent); }
+
+  .field-group {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 4px 16px;
+    margin-bottom: 14px;
+  }
+  .field-group.slow-grp { border-left: 3px solid var(--slow); }
+  .field-group.fast-grp { border-left: 3px solid var(--fast); }
+  .field-group-head {
+    padding: 12px 0 6px;
+    border-bottom: 1px dashed var(--line-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .field-group-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .field-group-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--line-2);
+  }
+  .field:last-child { border-bottom: none; }
+  .field-label {
+    flex: 0 0 90px;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .field-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .field-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ink);
+    text-align: right;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+    -webkit-appearance: none;
+    appearance: none;
+    -moz-appearance: textfield;
+  }
+  .field-input::-webkit-outer-spin-button,
+  .field-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .field-input::placeholder {
+    color: var(--muted-2);
+    font-style: italic;
+    opacity: 0.7;
+  }
+  .field-unit {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--muted);
+    flex: 0 0 auto;
+    font-style: italic;
+  }
+  .field-time {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .field-time .field-input { width: 50px; flex: 0 0 50px; }
+  .field-time .sep { color: var(--muted-2); font-family: var(--mono); }
+
+  .pace-readout {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    padding: 4px 0 10px;
+    letter-spacing: 0.04em;
+  }
+  .pace-readout strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ─── Buttons ─── */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .btn {
+    flex: 1;
+    padding: 16px 18px;
+    border-radius: 12px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .btn-secondary {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border-color: transparent;
+    flex: 0 0 auto;
+    padding: 16px 12px;
+  }
+  .btn-danger {
+    background: transparent;
+    color: var(--accent);
+    border-color: var(--accent-soft);
+  }
+
+  /* ─── History ─── */
+  .history-week {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .history-week.current {
+    border-color: var(--ink);
+    background: var(--bg-elev);
+  }
+  .hw-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .hw-dates {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .hw-dates em {
+    font-style: italic;
+    color: var(--muted);
+    font-size: 11px;
+    margin-left: 6px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-family: var(--sans);
+    font-style: normal;
+  }
+  .hw-total {
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .hw-total .unit {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+    margin-left: 3px;
+  }
+  .hw-meter {
+    height: 6px;
+    background: var(--line-2);
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 10px;
+  }
+  .hw-meter .slow-fill { background: var(--slow); height: 100%; }
+  .hw-meter .fast-fill { background: var(--fast); height: 100%; }
+  .hw-stats {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .hw-stats strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .hw-stats .pct-good { color: var(--slow); }
+  .hw-stats .pct-bad { color: var(--accent); }
+  .hw-tag {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .hw-tag.cutback { color: var(--warn); border-color: var(--warn-soft); background: #fdf6e3; }
+  .hw-tag.build { color: var(--slow); border-color: var(--slow-soft); background: #eef5ef; }
+
+  /* ─── Empty state ─── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--muted);
+  }
+  .empty-state h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink);
+    margin: 0 0 8px;
+  }
+  .empty-state p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+    max-width: 280px;
+    margin-inline: auto;
+  }
+
+  /* ─── Onboarding ─── */
+  .onboard {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 200;
+    overflow-y: auto;
+    display: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .onboard.active { display: block; }
+  .onboard-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 36px 24px 40px;
+  }
+  .onboard-step { display: none; }
+  .onboard-step.active { display: block; animation: fadeIn .3s ease; }
+  .onboard-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .onboard-title {
+    font-family: var(--serif);
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .onboard-title em { font-style: italic; color: var(--accent); }
+  .onboard-text {
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    margin-bottom: 28px;
+  }
+  .onboard-text strong { color: var(--ink); font-weight: 500; }
+
+  .principle-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .principle {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 14px;
+  }
+  .principle-num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--accent);
+    line-height: 1;
+    flex: 0 0 auto;
+    width: 28px;
+  }
+  .principle-body { flex: 1; }
+  .principle-title {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .principle-desc {
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .baseline-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .baseline-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: center;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .baseline-label {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .baseline-label strong {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 16px;
+    display: block;
+    color: var(--ink);
+  }
+  .baseline-input-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .baseline-input {
+    width: 70px;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--ink);
+    padding: 4px 0;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .baseline-input:focus { border-bottom-color: var(--ink); }
+  .baseline-input::placeholder { color: var(--muted-2); }
+  .baseline-unit {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .skip-link {
+    display: block;
+    text-align: center;
+    margin-top: 18px;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .skip-link u { text-decoration: underline; }
+
+  /* ─── Settings ─── */
+  .settings-section {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  .settings-section h3 {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 400;
+    font-style: italic;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line-2);
+    font-size: 13px;
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-key { color: var(--muted); font-family: var(--sans); }
+  .settings-val { font-family: var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* Numeric input cleanup for iOS/Android */
+  input[type="number"] { -moz-appearance: textfield; }
+
+  /* Pull-down to scroll fix */
+  .page, .sheet { overscroll-behavior: contain; }
+</style>
+</head>
+<body>
+
+<!-- ─── Onboarding ─── -->
+<div class="onboard" id="onboard">
+  <div class="onboard-inner">
+
+    <div class="onboard-step active" data-step="0">
+      <div class="onboard-eyebrow">Welcome</div>
+      <h1 class="onboard-title">A quiet journal for <em>polarized</em> training.</h1>
+      <p class="onboard-text">
+        Tempo helps you keep <strong>80% of your weekly mileage easy</strong> and <strong>20% hard</strong> — the simple ratio behind most elite endurance training.
+      </p>
+
+      <ul class="principle-list">
+        <li class="principle">
+          <div class="principle-num">i.</div>
+          <div class="principle-body">
+            <div class="principle-title">The 80/20 Rule</div>
+            <div class="principle-desc">Easy aerobic running builds the engine. Hard running sharpens it. Most runners do too much in the murky middle.</div>
+          </div>
+        </li>
+        <li class="principle">
+          <div class="principle-num">ii.</div>
+          <div class="principle-body">
+            <div class="principle-title">10% Weekly Increase</div>
+            <div class="principle-desc">Don't grow weekly volume by more than ~10% from the previous week. Tendons and bones adapt slower than lungs.</div>
+          </div>
+        </li>
+        <li class="principle">
+          <div class="principle-num">iii.</div>
+          <div class="principle-body">
+            <div class="principle-title">Cutback Every 4th Week</div>
+            <div class="principle-desc">Build for three weeks, then drop volume by ~20–25% on the fourth. This is when fitness actually consolidates.</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="onboardNext()">Begin</button>
+      </div>
+    </div>
+
+    <div class="onboard-step" data-step="1">
+      <div class="onboard-eyebrow">Step 1 of 1 · Baseline</div>
+      <h1 class="onboard-title">Tell me about <em>recent</em> weeks.</h1>
+      <p class="onboard-text">
+        Enter total mileage for the last four weeks if you remember. This calibrates the 10% rule and detects when a cutback is due. <strong>Skip if you'd rather start fresh</strong> — Tempo will learn as you log.
+      </p>
+
+      <div class="baseline-grid" id="baseline-grid">
+        <!-- populated by JS -->
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="finishOnboarding()">Start Logging</button>
+      </div>
+      <a class="skip-link" onclick="finishOnboarding(true)"><u>Skip — start fresh</u></a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── Main App ─── -->
+<div class="app" id="app">
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-name">Tempo</div>
+      <div class="brand-sub">Polarized Training Journal</div>
+    </div>
+    <div class="header-meta" id="header-meta">
+      <!-- populated -->
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="this-week" onclick="switchTab('this-week')">This Week</button>
+    <button class="tab" data-tab="history" onclick="switchTab('history')">History</button>
+    <button class="tab" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+  </nav>
+
+  <!-- ─── This Week ─── -->
+  <div class="page active" id="page-this-week">
+
+    <div class="week-hero">
+      <div class="week-label">Current Week</div>
+      <div class="week-dates" id="week-dates">—</div>
+      <div class="week-phase" id="week-phase">
+        <span class="dot"></span>
+        <span id="week-phase-text">Build</span>
+      </div>
+    </div>
+
+    <div class="stat-block">
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-label">Total Volume</div>
+          <div class="stat-value"><span id="stat-total">0.0</span><span class="unit">km</span></div>
+          <div class="stat-sub" id="stat-total-sub">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Sessions</div>
+          <div class="stat-value"><span id="stat-sessions">0</span><span class="frac" id="stat-sessions-frac">/ 0</span></div>
+          <div class="stat-sub" id="stat-sessions-sub">days logged</div>
+        </div>
+      </div>
+
+      <div class="meter">
+        <div class="meter-head">
+          <span class="meter-title">Intensity Distribution</span>
+          <span class="meter-pct"><strong id="meter-fast-pct">0%</strong> fast</span>
+        </div>
+        <div class="meter-bar" id="meter-bar">
+          <div class="meter-fill-slow" id="meter-slow" style="width:0%"></div>
+          <div class="meter-fill-fast" id="meter-fast" style="width:0%"></div>
+          <div class="meter-target" style="left:80%"></div>
+        </div>
+        <div class="meter-legend">
+          <div class="leg slow"><span class="swatch"></span><strong id="leg-slow-km">0.0</strong>&nbsp;km easy</div>
+          <div class="leg fast"><span class="swatch"></span><strong id="leg-fast-km">0.0</strong>&nbsp;km hard</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="budget" id="budget-card">
+      <div class="budget-label">Fast Budget Remaining</div>
+      <div class="budget-value"><span id="budget-value">0.0</span><span class="unit">km</span></div>
+      <div class="budget-explainer" id="budget-explainer">—</div>
+    </div>
+
+    <div id="coach-stack">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="section-head">
+      <div class="section-title">The Week <em>Sun → Sat</em></div>
+      <div class="section-meta" id="section-meta">tap to log</div>
+    </div>
+
+    <div class="days" id="days-list">
+      <!-- populated -->
+    </div>
+  </div>
+
+  <!-- ─── History ─── -->
+  <div class="page" id="page-history">
+    <div class="week-hero">
+      <div class="week-label">Archive</div>
+      <div class="week-dates">Past <em>Weeks</em></div>
+    </div>
+    <div id="history-list">
+      <!-- populated -->
+    </div>
+  </div>
+
+  <!-- ─── Settings ─── -->
+  <div class="page" id="page-settings">
+    <div class="week-hero">
+      <div class="week-label">Configuration</div>
+      <div class="week-dates"><em>Settings</em></div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Training principles</h3>
+      <div class="settings-row"><span class="settings-key">Polarization target</span><span class="settings-val">80 / 20</span></div>
+      <div class="settings-row"><span class="settings-key">Mileage progression</span><span class="settings-val">≤ 10% / week</span></div>
+      <div class="settings-row"><span class="settings-key">Cutback cadence</span><span class="settings-val">3 build → 1 down</span></div>
+      <div class="settings-row"><span class="settings-key">Cutback reduction</span><span class="settings-val">−20 to −25%</span></div>
+      <div class="settings-row"><span class="settings-key">Week starts</span><span class="settings-val">Sunday</span></div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Storage</h3>
+      <div class="settings-row"><span class="settings-key">Logged weeks</span><span class="settings-val" id="set-weeks">0</span></div>
+      <div class="settings-row"><span class="settings-key">Logged days</span><span class="settings-val" id="set-days">0</span></div>
+      <div class="settings-row"><span class="settings-key">Total km</span><span class="settings-val" id="set-km">0.0</span></div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Data</h3>
+      <div class="btn-row" style="margin-top: 6px;">
+        <button class="btn btn-secondary" onclick="exportData()">Export</button>
+        <button class="btn btn-secondary" onclick="importData()">Import</button>
+      </div>
+      <div class="btn-row" style="margin-top: 10px;">
+        <button class="btn btn-danger" onclick="resetAll()">Reset all data</button>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top: 28px; font-family: var(--serif); font-style: italic; color: var(--muted-2); font-size: 13px;">
+      "An athlete is a sculptor of his own body."
+      <div style="margin-top: 4px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-family: var(--sans); font-style: normal;">— Plato</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ─── Day Edit Sheet ─── -->
+<div class="sheet-overlay" id="sheet-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-content">
+      <div class="sheet-head">
+        <div class="sheet-eyebrow" id="sheet-eyebrow">—</div>
+        <div class="sheet-title" id="sheet-title">—</div>
+      </div>
+
+      <div class="field-group slow-grp">
+        <div class="field-group-head">
+          <div class="field-group-title">Easy</div>
+          <div class="field-group-meta">Conversational pace</div>
+        </div>
+        <div class="field">
+          <div class="field-label">Distance</div>
+          <div class="field-input-wrap">
+            <input type="number" class="field-input" id="in-slow-km" inputmode="decimal" step="0.1" min="0" placeholder="0.0" />
+            <span class="field-unit">km</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Duration</div>
+          <div class="field-input-wrap">
+            <div class="field-time">
+              <input type="number" class="field-input" id="in-slow-h" inputmode="numeric" min="0" max="9" placeholder="0" />
+              <span class="sep">h</span>
+              <input type="number" class="field-input" id="in-slow-m" inputmode="numeric" min="0" max="59" placeholder="00" />
+              <span class="sep">m</span>
+            </div>
+          </div>
+        </div>
+        <div class="pace-readout" id="slow-pace">—</div>
+      </div>
+
+      <div class="field-group fast-grp">
+        <div class="field-group-head">
+          <div class="field-group-title">Hard</div>
+          <div class="field-group-meta">Tempo, intervals, race</div>
+        </div>
+        <div class="field">
+          <div class="field-label">Distance</div>
+          <div class="field-input-wrap">
+            <input type="number" class="field-input" id="in-fast-km" inputmode="decimal" step="0.1" min="0" placeholder="0.0" />
+            <span class="field-unit">km</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Duration</div>
+          <div class="field-input-wrap">
+            <div class="field-time">
+              <input type="number" class="field-input" id="in-fast-h" inputmode="numeric" min="0" max="9" placeholder="0" />
+              <span class="sep">h</span>
+              <input type="number" class="field-input" id="in-fast-m" inputmode="numeric" min="0" max="59" placeholder="00" />
+              <span class="sep">m</span>
+            </div>
+          </div>
+        </div>
+        <div class="pace-readout" id="fast-pace">—</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="closeSheet()">Cancel</button>
+        <button class="btn btn-secondary" onclick="clearDay()">Clear</button>
+        <button class="btn btn-primary" onclick="saveDay()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  TEMPO — Polarized Training Journal
+// ═══════════════════════════════════════════════════════════════
+
+const STORE_KEY = 'tempo.v1.data';
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DOW_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTH = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ─── State ───────────────────────────────────────────────────
+let state = {
+  baseline: [],          // last 4 weeks total km from onboarding
+  days: {},              // { 'YYYY-MM-DD': { slowKm, slowSec, fastKm, fastSec } }
+  onboarded: false,
+};
+
+let editingDate = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch(e) {}
+}
+function saveState() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+// ─── Date helpers (week starts Sunday) ───────────────────────
+function ymd(d) {
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0');
+}
+function parseYmd(s) {
+  const [y,m,d] = s.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+function startOfWeek(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - x.getDay()); // Sunday = 0
+  return x;
+}
+function addDays(d, n) {
+  const x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+}
+function weekDates(weekStart) {
+  return Array.from({length:7}, (_,i) => addDays(weekStart, i));
+}
+function fmtRange(start) {
+  const end = addDays(start, 6);
+  if (start.getMonth() === end.getMonth()) {
+    return `${MONTH_FULL[start.getMonth()]} ${start.getDate()} – ${end.getDate()}`;
+  }
+  return `${MONTH[start.getMonth()]} ${start.getDate()} – ${MONTH[end.getMonth()]} ${end.getDate()}`;
+}
+function weekKey(weekStart) { return ymd(weekStart); }
+
+// ─── Aggregation ─────────────────────────────────────────────
+function dayData(date) {
+  return state.days[ymd(date)] || null;
+}
+function weekTotals(weekStart) {
+  let slowKm = 0, slowSec = 0, fastKm = 0, fastSec = 0, sessions = 0;
+  for (const d of weekDates(weekStart)) {
+    const data = dayData(d);
+    if (!data) continue;
+    slowKm += data.slowKm || 0;
+    slowSec += data.slowSec || 0;
+    fastKm += data.fastKm || 0;
+    fastSec += data.fastSec || 0;
+    if ((data.slowKm || 0) + (data.fastKm || 0) > 0) sessions++;
+  }
+  const total = slowKm + fastKm;
+  const fastPct = total > 0 ? fastKm / total : 0;
+  return { slowKm, slowSec, fastKm, fastSec, total, fastPct, sessions };
+}
+
+// Compute totals for past N weeks (going backwards from given week)
+function pastWeekTotals(currentWeekStart, n) {
+  const out = [];
+  for (let i = 1; i <= n; i++) {
+    const ws = addDays(currentWeekStart, -7 * i);
+    const t = weekTotals(ws);
+    // Use baseline if no logged data exists
+    if (t.total === 0 && state.baseline && state.baseline[i-1]) {
+      out.push({ total: state.baseline[i-1], baseline: true, weekStart: ws });
+    } else {
+      out.push({ ...t, weekStart: ws });
+    }
+  }
+  return out; // [last week, 2 weeks ago, 3 weeks ago, ...]
+}
+
+// ─── Training logic ──────────────────────────────────────────
+//
+// Phase detection: 3 build weeks → 1 cutback. We classify the
+// current week based on the most recent 3 weeks: if last 3 were
+// all "build" (mileage trending up or flat-high) → recommend cutback.
+//
+// "Build" = total >= 0.85 × rolling max of last 4 weeks.
+// "Cutback" = total <= 0.80 × prior week.
+function classifyPastWeek(thisTotal, priorTotal) {
+  if (priorTotal <= 0) return 'unknown';
+  const ratio = thisTotal / priorTotal;
+  if (ratio <= 0.80) return 'cutback';
+  return 'build';
+}
+
+function detectPhase(currentWeekStart) {
+  const past = pastWeekTotals(currentWeekStart, 3); // [w-1, w-2, w-3]
+  const validPast = past.filter(w => w.total > 0);
+  if (validPast.length === 0) return { phase: 'fresh', buildStreak: 0, cutbackDue: false };
+
+  // Walk backward from most recent past week, counting consecutive build weeks
+  let buildStreak = 0;
+  for (let i = 0; i < past.length; i++) {
+    const cur = past[i];
+    const prev = past[i+1];
+    if (cur.total === 0) break;
+    if (!prev || prev.total === 0) {
+      // No prior to compare — assume build if any volume
+      buildStreak++;
+      break;
+    }
+    const cls = classifyPastWeek(cur.total, prev.total);
+    if (cls === 'build') buildStreak++;
+    else break;
+  }
+
+  const cutbackDue = buildStreak >= 3;
+  return {
+    phase: cutbackDue ? 'cutback-due' : 'build',
+    buildStreak,
+    cutbackDue,
+    lastWeekTotal: past[0]?.total || 0,
+  };
+}
+
+// Recommended weekly volume target
+function recommendedTarget(currentWeekStart) {
+  const past = pastWeekTotals(currentWeekStart, 4);
+  const lastWeek = past[0];
+  if (!lastWeek || lastWeek.total === 0) return null;
+
+  const phase = detectPhase(currentWeekStart);
+  if (phase.cutbackDue) {
+    // Drop ~22% from last week
+    return {
+      target: lastWeek.total * 0.78,
+      cap: lastWeek.total * 0.80,
+      reason: 'cutback',
+    };
+  }
+  // Otherwise allow up to 10% above last week
+  return {
+    target: lastWeek.total * 1.07,
+    cap: lastWeek.total * 1.10,
+    reason: 'build',
+  };
+}
+
+// Fast budget = how much MORE fast you can run while keeping total fast ≤ 20% of total
+// Given current slowKm and fastKm:
+//   future_fast_max = 0.25 * future_slow + 0.25 * (currentSlow) - currentFast  (if assuming no more slow)
+// Simplest: at this exact moment, fast ≤ 0.20 × (total) → fast ≤ 0.25 × slow
+// So additional fast allowed (without adding slow) = max(0, 0.25*slow - fast)
+function fastBudget(slowKm, fastKm) {
+  return Math.max(0, 0.25 * slowKm - fastKm);
+}
+
+// ─── Format ──────────────────────────────────────────────────
+function fmtKm(v) { return (Math.round(v*10)/10).toFixed(1); }
+function fmtPct(v) { return Math.round(v*100) + '%'; }
+function fmtPace(km, sec) {
+  if (!km || km <= 0 || !sec || sec <= 0) return null;
+  const secPerKm = sec / km;
+  const m = Math.floor(secPerKm / 60);
+  const s = Math.round(secPerKm % 60);
+  return m + ':' + String(s).padStart(2,'0');
+}
+function fmtDur(sec) {
+  if (!sec) return '—';
+  const h = Math.floor(sec / 3600);
+  const m = Math.round((sec % 3600) / 60);
+  if (h > 0) return h + 'h ' + m + 'm';
+  return m + 'm';
+}
+
+// ─── Header meta (date, time) ────────────────────────────────
+function renderHeaderMeta() {
+  const now = new Date();
+  const dow = DOW_FULL[now.getDay()];
+  const dateStr = `${MONTH[now.getMonth()]} ${now.getDate()}`;
+  document.getElementById('header-meta').innerHTML =
+    `<strong>${dow}</strong><br>${dateStr}, ${now.getFullYear()}`;
+}
+
+// ─── Render This Week ────────────────────────────────────────
+function renderThisWeek() {
+  const today = new Date();
+  const ws = startOfWeek(today);
+  const totals = weekTotals(ws);
+  const phaseInfo = detectPhase(ws);
+  const rec = recommendedTarget(ws);
+
+  // Hero
+  document.getElementById('week-dates').innerHTML =
+    fmtRange(ws).replace(/(\d+)$/, '<em>$1</em>');
+
+  const phaseEl = document.getElementById('week-phase');
+  const phaseText = document.getElementById('week-phase-text');
+  phaseEl.classList.remove('cutback', 'recovery');
+  if (phaseInfo.cutbackDue) {
+    phaseEl.classList.add('cutback');
+    phaseText.textContent = `Cutback Week · #${phaseInfo.buildStreak + 1}`;
+  } else if (phaseInfo.phase === 'fresh') {
+    phaseText.textContent = 'Base Week';
+  } else {
+    phaseText.textContent = `Build · Week ${phaseInfo.buildStreak + 1} of 3`;
+  }
+
+  // Stats
+  document.getElementById('stat-total').textContent = fmtKm(totals.total);
+  if (rec) {
+    document.getElementById('stat-total-sub').textContent =
+      `target ≈ ${fmtKm(rec.target)} km` + (rec.reason === 'cutback' ? ' (cutback)' : '');
+  } else {
+    document.getElementById('stat-total-sub').textContent = 'no prior data — log freely';
+  }
+  document.getElementById('stat-sessions').textContent = totals.sessions;
+  document.getElementById('stat-sessions-frac').textContent = '/ 7';
+  document.getElementById('stat-sessions-sub').textContent =
+    fmtDur(totals.slowSec + totals.fastSec) + ' total';
+
+  // Meter
+  if (totals.total > 0) {
+    const slowPct = totals.slowKm / totals.total * 100;
+    const fastPct = totals.fastKm / totals.total * 100;
+    document.getElementById('meter-slow').style.width = slowPct + '%';
+    document.getElementById('meter-fast').style.width = fastPct + '%';
+  } else {
+    document.getElementById('meter-slow').style.width = '0%';
+    document.getElementById('meter-fast').style.width = '0%';
+  }
+  document.getElementById('meter-fast-pct').textContent = fmtPct(totals.fastPct);
+  document.getElementById('leg-slow-km').textContent = fmtKm(totals.slowKm);
+  document.getElementById('leg-fast-km').textContent = fmtKm(totals.fastKm);
+
+  // Fast budget
+  const budget = fastBudget(totals.slowKm, totals.fastKm);
+  document.getElementById('budget-value').textContent = fmtKm(budget);
+  let explainer;
+  if (totals.total === 0) {
+    explainer = 'Once you log easy mileage, you\'ll see how much <em>hard</em> running fits within the 20% target.';
+  } else if (totals.fastPct > 0.20) {
+    const overBy = totals.fastKm - 0.20 * totals.total;
+    explainer = `You\'re <em>over the 20% target</em> by ${fmtKm(overBy)} km. Add ${fmtKm(overBy * 4)} km of easy running to rebalance.`;
+  } else if (budget < 0.5) {
+    explainer = 'Adding more easy mileage opens up your hard budget — every <em>4 km easy</em> earns you 1 km hard.';
+  } else {
+    explainer = `You can run up to <em>${fmtKm(budget)} km hard</em> without exceeding the 20% target this week.`;
+  }
+  document.getElementById('budget-explainer').innerHTML = explainer;
+
+  // Coach messages
+  renderCoach(ws, totals, phaseInfo, rec);
+
+  // Days
+  renderDays(ws, today, totals, rec, phaseInfo);
+}
+
+function renderCoach(ws, totals, phaseInfo, rec) {
+  const stack = document.getElementById('coach-stack');
+  stack.innerHTML = '';
+
+  const messages = [];
+
+  // 1. Cutback recommendation
+  if (phaseInfo.cutbackDue) {
+    messages.push({
+      type: 'warn',
+      icon: '↓',
+      title: 'Cutback Week Recommended',
+      text: `You\'ve built volume for <strong>${phaseInfo.buildStreak} weeks</strong> in a row. Aim for <strong>~${fmtKm(phaseInfo.lastWeekTotal * 0.78)} km</strong> this week (about −22%) to let your body consolidate.`
+    });
+  }
+
+  // 2. Already exceeding 10% rule on logged volume
+  if (rec && totals.total > rec.cap && phaseInfo.phase !== 'fresh') {
+    const overBy = totals.total - rec.cap;
+    messages.push({
+      type: 'alert',
+      icon: '!',
+      title: '10% Rule Exceeded',
+      text: `Logged volume is <strong>${fmtKm(overBy)} km over</strong> the recommended weekly cap. Consider easing up for the rest of the week to reduce injury risk.`
+    });
+  }
+
+  // 3. Polarization off
+  if (totals.total >= 10 && totals.fastPct > 0.25) {
+    messages.push({
+      type: 'alert',
+      icon: '!',
+      title: 'Too Much Hard Running',
+      text: `<strong>${fmtPct(totals.fastPct)}</strong> of your week is hard — well over the 20% target. The "moderate intensity rut" is a common cause of stagnation and injury.`
+    });
+  }
+
+  // 4. Fresh / encouragement
+  if (totals.total === 0 && phaseInfo.phase === 'fresh') {
+    messages.push({
+      type: 'info',
+      icon: 'i',
+      title: 'A New Week',
+      text: 'Tap any day to log your first run. Tempo will guide you toward an 80/20 split.'
+    });
+  }
+
+  // 5. Approaching fast budget limit
+  if (totals.total > 5 && totals.fastPct > 0.16 && totals.fastPct <= 0.20) {
+    messages.push({
+      type: 'warn',
+      icon: '~',
+      title: 'Near Hard Limit',
+      text: `You're at <strong>${fmtPct(totals.fastPct)}</strong> hard. ${fmtKm(fastBudget(totals.slowKm, totals.fastKm))} km of hard running remains within the 20% target.`
+    });
+  }
+
+  for (const m of messages) {
+    const el = document.createElement('div');
+    el.className = 'coach ' + (m.type === 'alert' ? 'alert' : (m.type === 'warn' ? 'warn' : ''));
+    el.innerHTML = `
+      <div class="coach-icon">${m.icon}</div>
+      <div class="coach-body">
+        <div class="coach-title">${m.title}</div>
+        <div class="coach-text">${m.text}</div>
+      </div>`;
+    stack.appendChild(el);
+  }
+}
+
+// Day suggestion logic — what each day "should" look like for an
+// 80/20 polarized week with proper distribution
+function suggestForDay(dow, ws, weekTotals, rec, phaseInfo) {
+  // Typical polarized week template (proportions of weekly total):
+  //   Sun: 0.18-0.25 (long easy)
+  //   Mon: rest or 0.10 easy
+  //   Tue: 0.13 hard (intervals)
+  //   Wed: 0.13 easy
+  //   Thu: 0.13 easy or moderate
+  //   Fri: rest or 0.10 easy
+  //   Sat: 0.13 hard (tempo) OR easy if Sun is long
+  // Simplified template:
+  const templates = {
+    0: { slow: 0.22, fast: 0,   note: 'Long easy run' },
+    1: { slow: 0,    fast: 0,   note: 'Rest or cross-train' },
+    2: { slow: 0.05, fast: 0.13, note: 'Intervals (incl. w/u + c/d)' },
+    3: { slow: 0.15, fast: 0,   note: 'Easy recovery run' },
+    4: { slow: 0.15, fast: 0,   note: 'Easy run' },
+    5: { slow: 0,    fast: 0,   note: 'Rest' },
+    6: { slow: 0.05, fast: 0.07, note: 'Tempo or strides' },
+  };
+
+  if (!rec) return null;
+  const target = rec.target;
+  const t = templates[dow];
+  if (!t) return null;
+
+  return {
+    slowKm: target * t.slow,
+    fastKm: target * t.fast,
+    note: t.note,
+  };
+}
+
+function renderDays(ws, today, totals, rec, phaseInfo) {
+  const list = document.getElementById('days-list');
+  list.innerHTML = '';
+  const todayKey = ymd(today);
+
+  let loggedCount = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i);
+    const data = dayData(d);
+    const dKey = ymd(d);
+    const isToday = dKey === todayKey;
+    const isFuture = d > today && !isToday;
+    const isPast = d < today && !isToday;
+
+    const sugg = suggestForDay(i, ws, totals, rec, phaseInfo);
+
+    const row = document.createElement('div');
+    row.className = 'day';
+    if (isToday) row.classList.add('today');
+    if (data) { row.classList.add('has-data'); loggedCount++; }
+    if (isFuture) row.classList.add('future');
+    if (!data && sugg && (sugg.slowKm + sugg.fastKm) > 0.5 && !isPast) row.classList.add('suggested');
+
+    let summaryHTML = '';
+    if (data) {
+      const parts = [];
+      if (data.slowKm > 0) {
+        const pace = fmtPace(data.slowKm, data.slowSec);
+        parts.push(`<span class="day-pill slow"><span class="swatch"></span>${fmtKm(data.slowKm)} km${pace ? ` <span class="pace">@ ${pace}</span>` : ''}</span>`);
+      }
+      if (data.fastKm > 0) {
+        const pace = fmtPace(data.fastKm, data.fastSec);
+        parts.push(`<span class="day-pill fast"><span class="swatch"></span>${fmtKm(data.fastKm)} km${pace ? ` <span class="pace">@ ${pace}</span>` : ''}</span>`);
+      }
+      summaryHTML = parts.join('');
+      const dayTotal = (data.slowKm || 0) + (data.fastKm || 0);
+      summaryHTML += `<div class="day-total">${fmtKm(dayTotal)} km · ${fmtDur((data.slowSec||0)+(data.fastSec||0))}</div>`;
+    } else if (sugg && (sugg.slowKm + sugg.fastKm) > 0.3 && !isPast) {
+      const ghostParts = [];
+      if (sugg.slowKm > 0.3) ghostParts.push(`<span class="ghost">~${fmtKm(sugg.slowKm)} km easy</span>`);
+      if (sugg.fastKm > 0.3) ghostParts.push(`<span class="ghost">~${fmtKm(sugg.fastKm)} km hard</span>`);
+      summaryHTML = ghostParts.join(' · ');
+      summaryHTML += `<div class="day-total" style="font-style:italic;">${sugg.note}</div>`;
+    } else if (sugg && sugg.slowKm + sugg.fastKm < 0.3) {
+      summaryHTML = `<span class="empty">${sugg.note}</span>`;
+    } else {
+      summaryHTML = `<span class="empty">${isPast ? 'Not logged' : 'Tap to log'}</span>`;
+    }
+
+    row.innerHTML = `
+      <div class="day-date">
+        <div class="day-dow">${DOW[i]}</div>
+        <div class="day-num">${d.getDate()}</div>
+      </div>
+      <div class="day-body">
+        <div class="day-summary">${summaryHTML}</div>
+      </div>
+      <div class="day-arrow">›</div>
+    `;
+    row.onclick = () => openSheet(d);
+    list.appendChild(row);
+  }
+
+  document.getElementById('section-meta').textContent = `${loggedCount} of 7 logged`;
+}
+
+// ─── Edit sheet ──────────────────────────────────────────────
+function openSheet(date) {
+  editingDate = ymd(date);
+  const data = state.days[editingDate] || {};
+
+  const dow = date.getDay();
+  document.getElementById('sheet-eyebrow').textContent =
+    `${DOW_FULL[dow]} · ${MONTH[date.getMonth()]} ${date.getDate()}`;
+
+  // Get suggestion for this day
+  const today = new Date();
+  const ws = startOfWeek(today);
+  const totals = weekTotals(ws);
+  const phaseInfo = detectPhase(ws);
+  const rec = recommendedTarget(ws);
+  const sugg = suggestForDay(dow, ws, totals, rec, phaseInfo);
+
+  let title;
+  if (data.slowKm || data.fastKm) {
+    title = `Edit <em>${DOW[dow].toLowerCase()}</em>`;
+  } else if (sugg && (sugg.slowKm + sugg.fastKm) > 0.3) {
+    title = `Log <em>${sugg.note.toLowerCase()}</em>`;
+  } else {
+    title = `Log <em>${DOW[dow].toLowerCase()}</em>`;
+  }
+  document.getElementById('sheet-title').innerHTML = title;
+
+  // Populate inputs
+  const slowKmEl = document.getElementById('in-slow-km');
+  const slowHEl = document.getElementById('in-slow-h');
+  const slowMEl = document.getElementById('in-slow-m');
+  const fastKmEl = document.getElementById('in-fast-km');
+  const fastHEl = document.getElementById('in-fast-h');
+  const fastMEl = document.getElementById('in-fast-m');
+
+  slowKmEl.value = data.slowKm ? fmtKm(data.slowKm) : '';
+  fastKmEl.value = data.fastKm ? fmtKm(data.fastKm) : '';
+
+  if (data.slowSec) {
+    slowHEl.value = Math.floor(data.slowSec / 3600) || '';
+    slowMEl.value = Math.round((data.slowSec % 3600) / 60);
+  } else { slowHEl.value = ''; slowMEl.value = ''; }
+  if (data.fastSec) {
+    fastHEl.value = Math.floor(data.fastSec / 3600) || '';
+    fastMEl.value = Math.round((data.fastSec % 3600) / 60);
+  } else { fastHEl.value = ''; fastMEl.value = ''; }
+
+  // Ghost placeholders from suggestion
+  if (sugg && !data.slowKm && sugg.slowKm > 0.3) {
+    slowKmEl.placeholder = '~' + fmtKm(sugg.slowKm);
+  } else {
+    slowKmEl.placeholder = '0.0';
+  }
+  if (sugg && !data.fastKm && sugg.fastKm > 0.3) {
+    fastKmEl.placeholder = '~' + fmtKm(sugg.fastKm);
+  } else {
+    fastKmEl.placeholder = '0.0';
+  }
+
+  updatePaceReadouts();
+  document.getElementById('sheet-overlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSheet() {
+  document.getElementById('sheet-overlay').classList.remove('active');
+  document.body.style.overflow = '';
+  editingDate = null;
+}
+
+function readSheet() {
+  const slowKm = parseFloat(document.getElementById('in-slow-km').value) || 0;
+  const fastKm = parseFloat(document.getElementById('in-fast-km').value) || 0;
+  const slowH = parseInt(document.getElementById('in-slow-h').value) || 0;
+  const slowM = parseInt(document.getElementById('in-slow-m').value) || 0;
+  const fastH = parseInt(document.getElementById('in-fast-h').value) || 0;
+  const fastM = parseInt(document.getElementById('in-fast-m').value) || 0;
+  return {
+    slowKm,
+    slowSec: slowH * 3600 + slowM * 60,
+    fastKm,
+    fastSec: fastH * 3600 + fastM * 60,
+  };
+}
+
+function updatePaceReadouts() {
+  const r = readSheet();
+  const sp = fmtPace(r.slowKm, r.slowSec);
+  const fp = fmtPace(r.fastKm, r.fastSec);
+  document.getElementById('slow-pace').innerHTML = sp ? `Pace · <strong>${sp}</strong> /km` : '—';
+  document.getElementById('fast-pace').innerHTML = fp ? `Pace · <strong>${fp}</strong> /km` : '—';
+}
+
+// Wire up live pace updates
+['in-slow-km','in-slow-h','in-slow-m','in-fast-km','in-fast-h','in-fast-m'].forEach(id => {
+  document.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', updatePaceReadouts);
+  });
+});
+
+function saveDay() {
+  if (!editingDate) return;
+  const r = readSheet();
+  if (r.slowKm + r.fastKm === 0 && r.slowSec + r.fastSec === 0) {
+    delete state.days[editingDate];
+  } else {
+    state.days[editingDate] = r;
+  }
+  saveState();
+  closeSheet();
+  renderAll();
+}
+
+function clearDay() {
+  if (!editingDate) return;
+  delete state.days[editingDate];
+  saveState();
+  closeSheet();
+  renderAll();
+}
+
+// Tap outside to close
+document.getElementById('sheet-overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeSheet();
+});
+
+// ─── History ─────────────────────────────────────────────────
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  list.innerHTML = '';
+
+  // Find all weeks that have logged data
+  const weekStarts = new Set();
+  const today = new Date();
+  const currentWS = startOfWeek(today);
+  weekStarts.add(weekKey(currentWS));
+
+  for (const k of Object.keys(state.days)) {
+    const d = parseYmd(k);
+    weekStarts.add(weekKey(startOfWeek(d)));
+  }
+
+  const sorted = [...weekStarts].map(k => parseYmd(k)).sort((a,b) => b - a);
+
+  if (sorted.length === 0 || (sorted.length === 1 && weekTotals(sorted[0]).total === 0)) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <h3>No history yet</h3>
+        <p>Once you start logging, your past weeks will appear here as a quiet record of your training.</p>
+      </div>`;
+    return;
+  }
+
+  for (const ws of sorted) {
+    const t = weekTotals(ws);
+    if (t.total === 0 && weekKey(ws) !== weekKey(currentWS)) continue;
+
+    const isCurrent = weekKey(ws) === weekKey(currentWS);
+
+    // Phase classification for this week
+    const past = pastWeekTotals(ws, 1);
+    let tag = null;
+    if (past[0] && past[0].total > 0) {
+      const cls = classifyPastWeek(t.total, past[0].total);
+      if (cls === 'cutback') tag = { type: 'cutback', label: 'Cutback' };
+      else if (t.total > past[0].total * 1.05) tag = { type: 'build', label: 'Build' };
+    }
+
+    const slowPctW = t.total > 0 ? (t.slowKm / t.total * 100) : 0;
+    const fastPctW = t.total > 0 ? (t.fastKm / t.total * 100) : 0;
+    const inTarget = t.fastPct >= 0.15 && t.fastPct <= 0.22;
+
+    const card = document.createElement('div');
+    card.className = 'history-week' + (isCurrent ? ' current' : '');
+    card.innerHTML = `
+      <div class="hw-head">
+        <div class="hw-dates">${fmtRange(ws)} ${isCurrent ? '<em>This Week</em>' : ''}</div>
+        <div class="hw-total">${fmtKm(t.total)}<span class="unit">km</span></div>
+      </div>
+      <div class="hw-meter">
+        <div class="slow-fill" style="width:${slowPctW}%"></div>
+        <div class="fast-fill" style="width:${fastPctW}%"></div>
+      </div>
+      <div class="hw-stats">
+        <span><strong>${t.sessions}</strong> sessions · ${fmtDur(t.slowSec + t.fastSec)}</span>
+        <span class="${inTarget ? 'pct-good' : (t.fastPct > 0.22 ? 'pct-bad' : '')}">
+          <strong>${fmtPct(t.fastPct)}</strong> hard
+        </span>
+      </div>
+      ${tag ? `<span class="hw-tag ${tag.type}">${tag.label}</span>` : ''}
+    `;
+    list.appendChild(card);
+  }
+}
+
+// ─── Settings ────────────────────────────────────────────────
+function renderSettings() {
+  const dayKeys = Object.keys(state.days);
+  let totalKm = 0;
+  for (const k of dayKeys) {
+    const d = state.days[k];
+    totalKm += (d.slowKm || 0) + (d.fastKm || 0);
+  }
+  const weekStarts = new Set();
+  for (const k of dayKeys) {
+    weekStarts.add(weekKey(startOfWeek(parseYmd(k))));
+  }
+  document.getElementById('set-weeks').textContent = weekStarts.size;
+  document.getElementById('set-days').textContent = dayKeys.length;
+  document.getElementById('set-km').textContent = fmtKm(totalKm);
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `tempo-${ymd(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json';
+  input.onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const imported = JSON.parse(r.result);
+        if (confirm('Replace all current data with imported file?')) {
+          state = { ...state, ...imported };
+          saveState();
+          renderAll();
+        }
+      } catch(err) { alert('Invalid file.'); }
+    };
+    r.readAsText(f);
+  };
+  input.click();
+}
+
+function resetAll() {
+  if (!confirm('Erase all data? This cannot be undone.')) return;
+  if (!confirm('Are you really sure?')) return;
+  localStorage.removeItem(STORE_KEY);
+  state = { baseline: [], days: {}, onboarded: false };
+  showOnboarding();
+}
+
+// ─── Tabs ────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'settings') renderSettings();
+}
+
+// ─── Onboarding ──────────────────────────────────────────────
+function showOnboarding() {
+  document.getElementById('onboard').classList.add('active');
+  document.getElementById('app').style.display = 'none';
+  // Build baseline grid
+  const grid = document.getElementById('baseline-grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 4; i++) {
+    const row = document.createElement('div');
+    row.className = 'baseline-row';
+    let label;
+    if (i === 1) label = 'Last week';
+    else if (i === 2) label = '2 weeks ago';
+    else if (i === 3) label = '3 weeks ago';
+    else label = '4 weeks ago';
+    row.innerHTML = `
+      <div class="baseline-label"><strong>${label}</strong></div>
+      <div class="baseline-input-wrap">
+        <input class="baseline-input" type="number" inputmode="decimal" step="1" min="0" placeholder="0" data-i="${i-1}" />
+        <span class="baseline-unit">km</span>
+      </div>
+    `;
+    grid.appendChild(row);
+  }
+}
+
+function onboardNext() {
+  document.querySelectorAll('.onboard-step').forEach(s => s.classList.remove('active'));
+  document.querySelector('.onboard-step[data-step="1"]').classList.add('active');
+}
+
+function finishOnboarding(skip) {
+  if (!skip) {
+    const inputs = document.querySelectorAll('.baseline-input');
+    state.baseline = [];
+    inputs.forEach(inp => {
+      const v = parseFloat(inp.value) || 0;
+      state.baseline.push(v);
+    });
+  } else {
+    state.baseline = [];
+  }
+  state.onboarded = true;
+  saveState();
+  document.getElementById('onboard').classList.remove('active');
+  document.getElementById('app').style.display = '';
+  renderAll();
+}
+
+// ─── Render all ──────────────────────────────────────────────
+function renderAll() {
+  renderHeaderMeta();
+  renderThisWeek();
+  if (document.querySelector('.tab.active')?.dataset.tab === 'history') renderHistory();
+  if (document.querySelector('.tab.active')?.dataset.tab === 'settings') renderSettings();
+}
+
+// ─── Init ────────────────────────────────────────────────────
+loadState();
+if (!state.onboarded) {
+  showOnboarding();
+} else {
+  renderAll();
+}
+
+// Service worker for offline
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// Refresh on focus (helpful when day rolls over)
+window.addEventListener('focus', () => {
+  if (state.onboarded) renderAll();
+});
+</script>
+
+</body>
+</html>
